@@ -1,5 +1,17 @@
+# SmartVisionAI
 
-smartvisionAI is designed to empower the visually impaired through:  
-✅ Scene Narration: AI-driven image descriptions that turn visual content into accessible, vivid narratives of the surroundings.  
-✅ Text Extraction: Leveraging OCR technology to extract and transform visible text from images for improved accessibility.  
-✅ Voice Conversion: Converting extracted text into clear, natural speech for better understanding and ease of use.
+Accessibility assistant that helps visually impaired users understand images.
+
+## Features
+- Scene description (Google Gemini)
+- Text extraction (Tesseract OCR)
+- Text-to-speech (pyttsx3)
+
+## Run
+```bash
+pip install -r requirements.txt
+export GEMINI_API_KEY=your_key   # PowerShell: $env:GEMINI_API_KEY="your_key"
+streamlit run vision2.py
+```
+
+Requires [Tesseract OCR](https://github.com/tesseract-ocr/tesseract). Set `TESSERACT_CMD` if it is not on PATH. Speech plays on the machine running the app.
