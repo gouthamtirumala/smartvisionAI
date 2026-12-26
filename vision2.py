@@ -3,17 +3,12 @@ from PIL import Image
 import pyttsx3
 import os
 import pytesseract
-import google.generativeai as genai
-from langchain_google_genai import GoogleGenerativeAI
+from google import genai
+from google.genai import types
 
-# Set Tesseract OCR path
-pytesseract.pytesseract.tesseract_cmd = r"tesseract.exe"
-
-# Initialize Google Generative AI with API Key
-GEMINI_API_KEY = "AIzaSyD1uX9EStt8b7w7wlkM66v9j0DdGUPzS0o"  # Replace with your valid API key
-os.environ["GOOGLE_API_KEY"] = GEMINI_API_KEY
-
-llm = GoogleGenerativeAI(model="gemini-1.5-pro", api_key=GEMINI_API_KEY)
+# Set TESSERACT_CMD if Tesseract is not on PATH
+if os.getenv("TESSERACT_CMD"):
+    pytesseract.pytesseract.tesseract_cmd = os.environ["TESSERACT_CMD"]
 
 # Styling and Page Layout
 st.markdown(
@@ -85,7 +80,7 @@ def text_to_speech(text):
     """Converts the given text to speech using pyttsx3."""
     if text.strip():
         try:
-            engine = pyttsx3.init(driverName='sapi5')  # Reinitialize engine every call
+            engine = pyttsx3.init()  # Reinitialize engine every call
             engine.setProperty('rate', 150)  # Set speech rate
             engine.setProperty('volume', 1.0)  # Set volume
             engine.say(text)
@@ -98,8 +93,11 @@ def text_to_speech(text):
 
 def generate_scene_description(input_prompt, image_data):
     """Generates a scene description using Google Generative AI."""
-    model = genai.GenerativeModel("gemini-1.5-pro")
-    response = model.generate_content([input_prompt, image_data[0]])
+    client = genai.Client()  # Reads GEMINI_API_KEY from the environment
+    image_part = types.Part.from_bytes(**image_data[0])
+    response = client.models.generate_content(
+        model="gemini-3.8-flash", contents=[input_prompt, image_part]
+    )
     return response.text
 
 def input_image_setup(uploaded_file):
